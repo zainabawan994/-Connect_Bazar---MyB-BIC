@@ -1,0 +1,76 @@
+@import "tailwindcss";
+
+/* "Bazaar khaata" palette: ledger paper + truck-art accents */
+@theme inline {
+  --color-paper: #f7f0e1;
+  --color-paper2: #efe4cc;
+  --color-ink: #1f1a14;
+  --color-muted: #6b5d4a;
+  --color-rule: #d9c8a6;
+  --color-marigold: #c8922a;
+  --color-truck: #0e6b5c;
+  --color-chilli: #c2271d;
+  --color-pink: #1f1a14;
+  --color-royal: #1f1a14;
+  --font-display: "Fraunces", Georgia, serif;
+  --font-sans: "IBM Plex Sans", system-ui, sans-serif;
+}
+
+body {
+  background: var(--color-paper) radial-gradient(var(--color-rule) 1px, transparent 1px) 0 0 / 14px 14px;
+  color: var(--color-ink);
+  overflow-x: hidden;
+  font-family: "IBM Plex Sans", system-ui, sans-serif;
+}
+
+/* in a layer so Tailwind utilities (bg-*, text-*) can override them */
+@layer components {
+/* faint ledger lines */
+.ledger {
+  background-image: repeating-linear-gradient(to bottom, transparent 0 31px, var(--color-rule) 31px 32px);
+}
+
+/* truck-art border strip */
+.truck-strip {
+  height: 8px;
+  background: repeating-linear-gradient(90deg, var(--color-chilli) 0 16px, var(--color-marigold) 16px 32px,
+    var(--color-truck) 32px 48px, var(--color-pink) 48px 64px, var(--color-royal) 64px 80px);
+}
+
+.card {
+  background: #fffaf0;
+  border: 2px solid var(--color-ink);
+  border-radius: 14px;
+  box-shadow: 4px 4px 0 var(--color-ink);
+}
+a.card:hover, button.card:hover { transform: translate(-1px, -1px); box-shadow: 6px 6px 0 var(--color-ink); }
+a.card:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--color-ink); }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+  min-height: 48px; padding: 0 1.25rem; border-radius: 999px; font-weight: 700;
+  border: 2px solid var(--color-ink); background: var(--color-truck); color: #fffaf0; box-shadow: 3px 3px 0 var(--color-ink);
+}
+.btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--color-ink); }
+.btn-ghost { background: #fffaf0; color: var(--color-ink); }
+.btn:disabled { opacity: .5; }
+
+.input {
+  width: 100%; min-height: 48px; padding: 0 .9rem; border-radius: 10px;
+  border: 2px solid var(--color-ink); background: #fffdf7; font-size: 1rem;
+}
+
+/* rubber-stamp status */
+.stamp {
+  display: inline-block; padding: 2px 8px; border: 2px solid currentColor; border-radius: 6px;
+  font-size: .72rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase;
+}
+
+/* referral "parchi" slip with torn edges */
+.parchi {
+  background: #fffaf0; border: 2px dashed var(--color-ink); border-radius: 6px; position: relative;
+}
+
+}
+
+:focus-visible { outline: 3px solid var(--color-royal); outline-offset: 2px; }
