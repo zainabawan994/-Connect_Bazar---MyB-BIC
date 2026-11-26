@@ -2,11 +2,67 @@
 
 **Discover local. Shop local. Grow together.**
 
-Shopkeepers in Haripur already send customers to each other by word of mouth, but nobody keeps a record. BazaarLink turns that into a tracked referral: one QR code per shop, a partner list, a referral code, and a purchase record that lands in both shops' ledgers.
-
-## Screenshots
+A local business collaboration, discovery and referral platform for small shops in Haripur, Pakistan. Shops connect as partners, send customers to each other with a QR code, and every referral and purchase is recorded in both shops' ledgers.
 
 ![Landing page](docs/screenshots/01-landing.png)
+
+---
+
+## Problem
+
+In traditional markets, shopkeepers already recommend other shops to their customers: "buy your shoes from Ahmed Shoes next door". But:
+
+- **Nothing is recorded.** A shop has no way to know how many customers it sent or received.
+- **No proof, no trust.** Without a record, shops cannot measure the value of a partnership or agree on anything like a commission later.
+- **Small shops are hard to discover.** Customers don't know which nearby shops exist, what they sell, their prices or current offers.
+- **No simple tools.** Most shopkeepers have no POS system and little time; anything complicated won't be used.
+- **Fake or missing reviews.** Customers rarely leave feedback, and shops have no structured way to collect it.
+
+## Solution
+
+BazaarLink keeps the record of the recommendations shops already make.
+
+> *"Aap pehle se sifarish karte hain. BazaarLink us ka hisaab aur saboot rakhta hai."*
+> (You already recommend each other. BazaarLink keeps the record and the proof.)
+
+- Every shop gets **its own QR code**. A customer scans it, no app or account needed.
+- The customer sees the shop's info, prices and offers, and its **partner shops**.
+- Picking a partner gives a **referral code**. At the partner shop, the customer reports the purchase (bill amount optional).
+- The receiving shopkeeper **confirms or disputes** it. Both shops see the referral in their **ledger**; the sale amount stays private to the receiving shop.
+- An **admin** onboards shops, verifies them and reviews suspicious records.
+
+Scanning a QR alone never counts as a sale. Referral and purchase confirmation are separate events, and a customer report is never auto-upgraded to "verified".
+
+## Main features
+
+**Customer (QR page, works on any phone, no login)**
+- Shop profile: location and map link, phone, hours, price list, live offers, reviews
+- Partner shops with their best discount
+- Referral code (random, single use, valid 7 days, only works at the shop it was issued for)
+- Report a purchase: pick the shop that sent you (code optional) and amount (optional)
+- Quick review: tap Good / Okay / Poor on 4 questions, stars are worked out from the answers, comment is optional
+
+**Shop portal (login with email + password)**
+- Referral ledger: sent, received, confirmed sales, to confirm; confirm or dispute each purchase
+- Edit shop details, price list (products and prices), offers with start and expiry dates (expired offers hide automatically)
+- Add or remove partner shops
+- Printable / downloadable QR code
+
+**Admin portal**
+- Add shops and create the shopkeeper's login (email + password)
+- Platform overview: shops, shops to verify, partnerships, referral codes, confirmed sales, disputes
+- Verify shops, verify or reject referred sales, hide fake or abusive reviews
+- Full details of any shop: address, products, partners, offers, referrals with amounts, reviews
+
+**Security**
+- Passwords hashed with scrypt; 5 wrong tries lock a login for 10 minutes
+- Server-side sessions in an httpOnly cookie
+- Every shop action checks that the logged-in shop owns the record; admin pages and actions require the admin session
+- All rules (partners only, code expiry, single use, valid amounts, star rating) are checked on the server, not just in the browser
+
+**Business plans** (shown on the landing page): Pilot free for 1 month, Growth Rs 1,000 per month, 6 Months Rs 4,200.
+
+## Screenshots
 
 ### Customer (after scanning a shop's QR, on a phone)
 
@@ -28,60 +84,78 @@ Shopkeepers in Haripur already send customers to each other by word of mouth, bu
 |---|---|---|
 | ![](docs/screenshots/10-admin-overview.png) | ![](docs/screenshots/11-admin-add-shop.png) | ![](docs/screenshots/12-admin-shop-detail.png) |
 
-## Run
+## Technology stack
+
+| Part | Technology |
+|---|---|
+| Frontend + backend | Next.js 15 (App Router, React 19, server actions), TypeScript |
+| Styling | Tailwind CSS 4, custom line icons (no icon library) |
+| Database | SQLite through Node's built-in `node:sqlite` (Node 22.5+) |
+| Auth | scrypt password hashing (`node:crypto`), DB-backed sessions |
+| QR codes | `qrcode` |
+
+One app serves all three portals; there is no separate API server.
+
+## Setup
+
+Requirements: **Node.js 22.5 or newer** (for `node:sqlite`) and npm.
 
 ```bash
+git clone https://github.com/zainabawan994/-Connect_Bazar---MyB-BIC.git
+cd -Connect_Bazar---MyB-BIC
 npm install
-npm run dev -- -p 3020    # http://localhost:3020
 ```
 
-Data lives in `bazaar.db` (SQLite, built into Node 22+). It is created and seeded on first start. To reset the demo: stop the server, delete `bazaar.db`, start again.
+Optional `.env.local`:
 
-## Demo logins (test data only)
+```
+ADMIN_LOGIN=admin            # default: admin
+ADMIN_PASSWORD=change-me     # default: admin123 (change this for any real use)
+DB_FILE=bazaar.db            # where the SQLite file lives
+```
 
-| Who | Login | PIN / password |
+## How to run
+
+```bash
+npm run dev -- -p 3020       # development: http://localhost:3020
+```
+
+Production:
+
+```bash
+npm run build
+npm start
+```
+
+The database file is created and filled with demo shops on first start. To reset the demo, stop the server, delete `bazaar.db` (and `bazaar.db-wal`, `bazaar.db-shm` if present), and start again.
+
+### Demo logins (test data only)
+
+| Who | Login | Password |
 |---|---|---|
-| Admin | `admin` | `admin123` (override with `ADMIN_LOGIN` / `ADMIN_PASSWORD` in `.env.local`) |
-| Any seeded shop | `<slug>@bazaarlink.test`, e.g. `ahmed-shoes@bazaarlink.test` (its phone also works) | `1234` |
+| Admin | `admin` | `admin123` |
+| Any demo shop | `<shop>@bazaarlink.test`, e.g. `ahmed-shoes@bazaarlink.test` | `1234` |
 
-New shops are added only by the admin (Admin → Add shop), who sets the shopkeeper's login email and password. Passwords are hashed (scrypt); 5 wrong tries lock that login for 10 minutes.
+### How to demonstrate (about 3 minutes)
 
-## The three portals
+1. **Home** `/`: the idea, "Shop local. Grow together.", and the plans.
+2. **Customer**: open `/s/ali-garments` (what a customer sees after scanning Ali Garments' QR). Show the three tabs: Shop, Write a review, Partners.
+3. **Review**: tap a few answers, the stars fill in by themselves, post it.
+4. **Referral**: Partners → Ahmed Shoes → *Get referral code* → fill *Yes, I bought something* with Rs 3,500.
+5. **Shop portal**: log in as `ahmed-shoes@bazaarlink.test` / `1234` → Ledger → *Confirm*; the counters update. Log in as `ali-garments@bazaarlink.test`: the referral shows as sent, without the amount.
+6. **Admin**: log in as `admin` / `admin123` → *Add shop* with an email and password → open the shop's details → *Verify*. Log out and log in as the new shop.
 
-| Portal | URL | What it does |
-|---|---|---|
-| Customer (QR page) | `/s/<shop>` | Shop info + price list + offers, quick review (stars from answers), partner shops |
-| Shop portal | `/login` → `/dashboard/<shop>` | Edit details, price list, partners, offers, QR code, referral ledger with confirm / dispute |
-| Admin | `/login` → `/admin` | Add shops + shopkeeper logins, platform numbers, verify shops, full shop details, verify / reject referred sales, hide reviews |
+## Deploying
 
-## How a referral works
+The data is a SQLite file, so use a host with a **persistent disk** (for example Railway or Render) and set `DB_FILE` to a path on that disk. Serverless hosts like Vercel do not keep files between requests; they would need the database moved to Postgres.
 
-1. Customer scans **Ali Garments'** QR → sees its partner shops.
-2. Picks **Ahmed Shoes** → sees offers, gets a code like `BL-SD2RGR` (scanning alone records nothing).
-3. Buys at Ahmed Shoes → reports the purchase (code optional, amount optional) → status **Customer-Reported**.
-4. Ahmed Shoes confirms → **Both-Confirmed**, or disputes → **Disputed**. Admin can mark **Verified** / **Rejected**.
-5. Both shops see it in their ledger; the sale amount is visible only to the receiving shop.
+## Not in this MVP (on purpose)
 
-Rules enforced on the server: codes are random and single-use, expire after 7 days, only work at the shop they were issued for, and a referral only exists between partner shops. Expired offers are hidden automatically.
+- Partnership request / accept flow (partners are added directly)
+- Bill or receipt photo upload, weekly statements, complaints, maps API
+- Admin MFA and multiple admin accounts (one admin from env for now); lockout counter is in memory
+- Plan limits and billing (plans are shown, not enforced)
 
-## 3-minute demo script
+## Pilot plan
 
-1. **Home** (`/`): the pitch, "Shop local. Grow together."
-2. **Log in as admin** → *Add shop* (set email + password) → log out → **log in as that shopkeeper** → add a partner and a price tag → open the **QR code** tab.
-3. **Customer**: open `/s/ali-garments` (Ali Garments' QR page) → three tabs: Shop / Write a review / Partners.
-4. **Write a review**: tap answers → stars fill in from them → optional comment → *Post review*.
-5. **Partners** → Ahmed Shoes → *Get referral code* → *Yes, I bought something* with Rs 3,500.
-6. **Log in as Ahmed Shoes** (`ahmed-shoes@bazaarlink.test` / `1234`) → Ledger: confirm the sale; counters update. Log in as Ali Garments (`ali-garments@bazaarlink.test`): the referral shows as sent, without the amount.
-7. **Admin**: overview numbers → shop details (address, products, partners) → verify the new shop.
-
-## Not in the MVP (on purpose)
-
-- Admin MFA and multiple admin accounts (one admin from env for now). Lockout counter is in memory.
-- Partnership request/accept flow (partners are added directly).
-- Weekly statements, complaints, bill/receipt photo upload, maps API.
-- Plans on the landing page (Pilot / Growth / 6 Months) are shown only; limits and billing are not enforced yet.
-- Hosting: data is a SQLite file. Deploy on a host with a persistent disk (Railway, Render) and set `DB_FILE` to a path on that disk; Vercel would need Postgres.
-
-## Stack
-
-Next.js 15 (App Router, server actions), Tailwind CSS 4, SQLite (`node:sqlite`, Node 22.5+), `qrcode`.
+First pilot in one market area of Haripur: about 15 verified shops, at least 5 active partnerships, around 30 recorded referral sales (20+ confirmed), and checking that a sale can be recorded in 20 to 30 seconds.
