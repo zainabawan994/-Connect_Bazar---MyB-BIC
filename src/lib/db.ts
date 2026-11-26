@@ -7,7 +7,10 @@ export const db = g._db ?? (g._db = open());
 
 function open() {
   // timeout: several workers open the DB at once (build, concurrent requests); wait for a lock instead of failing
-  const d = new DatabaseSync(process.env.DB_FILE ?? "bazaar.db", { timeout: 5000 });
+  // Vercel's app folder is read-only; /tmp is the only writable place there.
+  // shortcut: /tmp data resets when Vercel recycles the server, move to Postgres for real use
+  const file = process.env.DB_FILE || (process.env.VERCEL ? "/tmp/bazaar.db" : "bazaar.db");
+  const d = new DatabaseSync(file, { timeout: 5000 });
   d.exec(`
     PRAGMA journal_mode = WAL;
     PRAGMA foreign_keys = ON;
