@@ -1,4 +1,4 @@
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
 import { db, type Shop } from "./db";
@@ -51,7 +51,7 @@ export const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD ?? "admin123";
 export async function startSession(role: "admin" | "shop", shopId: number | null) {
   const token = randomBytes(32).toString("hex");
   db.prepare("INSERT INTO sessions (token, role, shop_id) VALUES (?,?,?)").run(token, role, shopId);
-  (await cookies()).set(COOKIE, token, { httpOnly: true, sameSite: "lax", path: "/", maxAge: 60 * 60 * 24 * 7 });
+  (await cookies()).set(COOKIE, token, { httpOnly: true, sameSite: "lax", secure: (await headers()).get("x-forwarded-proto") === "https", path: "/", maxAge: 60 * 60 * 24 * 7 });
 }
 export async function endSession() {
   const jar = await cookies();
